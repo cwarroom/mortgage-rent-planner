@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mortgage vs Rent Planner</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">San Francisco default scenario</p>
+        <h1>Rent vs own, with the market opportunity cost included.</h1>
+        <p class="hero-copy">
+          Compare the lower monthly burn of renting against home equity, appreciation, and the stock-market growth of cash you keep invested instead of tying up in a home.
+        </p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-block">
+          <span class="stat-label">Typical SF rent</span>
+          <strong id="sfRentDisplay">$3,795/mo</strong>
+        </div>
+        <div class="stat-block">
+          <span class="stat-label">Typical SF home value</span>
+          <strong id="sfHomeDisplay">$1.27M</strong>
+        </div>
+        <div class="stat-block">
+          <span class="stat-label">Base mortgage rate</span>
+          <strong id="sfRateDisplay">6.37%</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel controls-panel" aria-labelledby="controls-heading">
+        <div class="section-heading">
+          <h2 id="controls-heading">Scenario inputs</h2>
+          <button id="resetDefaultsButton" class="ghost-button" type="button">Reset SF defaults</button>
+        </div>
+
+        <div class="control-group">
+          <div class="group-header">
+            <h3>Core inputs</h3>
+            <p>The main levers for this comparison.</p>
+          </div>
+
+          <label class="range-field" for="monthlyRentRange">
+            <span>Monthly rent</span>
+            <div class="field-row">
+              <input id="monthlyRentRange" type="range" min="1500" max="10000" step="50">
+              <input id="monthlyRentInput" type="number" min="0" step="50">
+            </div>
+          </label>
+
+          <label class="range-field" for="homePriceRange">
+            <span>Home price</span>
+            <div class="field-row">
+              <input id="homePriceRange" type="range" min="300000" max="3000000" step="10000">
+              <input id="homePriceInput" type="number" min="0" step="10000">
+            </div>
+          </label>
+
+          <label class="range-field" for="holdYearsRange">
+            <span>Hold period (years)</span>
+            <div class="field-row">
+              <input id="holdYearsRange" type="range" min="1" max="15" step="1">
+              <input id="holdYearsInput" type="number" min="1" max="30" step="1">
+            </div>
+          </label>
+
+          <label class="range-field" for="downPaymentRange">
+            <span>Down payment (%)</span>
+            <div class="field-row">
+              <input id="downPaymentRange" type="range" min="5" max="50" step="1">
+              <input id="downPaymentInput" type="number" min="0" max="100" step="1">
+            </div>
+          </label>
+        </div>
+
+        <div class="control-group">
+          <div class="group-header">
+            <h3>Mortgage and return assumptions</h3>
+            <p>Rates drive the break-even horizon.</p>
+          </div>
+
+          <div class="segmented-wrap">
+            <span class="field-label">Mortgage scenarios</span>
+            <div id="mortgagePresetGroup" class="segmented-control" role="group" aria-label="Mortgage rate presets"></div>
+          </div>
+
+          <label class="number-field" for="mortgageRateInput">
+            <span>Current mortgage rate (%)</span>
+            <input id="mortgageRateInput" type="number" min="0" max="15" step="0.01">
+          </label>
+
+          <div class="segmented-wrap">
+            <span class="field-label">Stock return profile</span>
+            <div id="stockProfileGroup" class="segmented-control" role="group" aria-label="Stock return profile"></div>
+          </div>
+
+          <div class="preset-grid" id="stockProfileInfo"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="group-header">
+            <h3>Housing cost assumptions</h3>
+            <p>Editable annual rates applied to rent or home value.</p>
+          </div>
+
+          <div class="compact-grid">
+            <label class="number-field" for="rentGrowthInput">
+              <span>Rent growth (%)</span>
+              <input id="rentGrowthInput" type="number" min="-5" max="20" step="0.1">
+            </label>
+            <label class="number-field" for="homeAppreciationInput">
+              <span>Home appreciation (%)</span>
+              <input id="homeAppreciationInput" type="number" min="-10" max="20" step="0.1">
+            </label>
+            <label class="number-field" for="propertyTaxInput">
+              <span>Property tax (%)</span>
+              <input id="propertyTaxInput" type="number" min="0" max="5" step="0.01">
+            </label>
+            <label class="number-field" for="insuranceInput">
+              <span>Insurance (%)</span>
+              <input id="insuranceInput" type="number" min="0" max="5" step="0.01">
+            </label>
+            <label class="number-field" for="maintenanceInput">
+              <span>Maintenance (%)</span>
+              <input id="maintenanceInput" type="number" min="0" max="5" step="0.01">
+            </label>
+            <label class="number-field" for="closingCostInput">
+              <span>Buy closing costs (%)</span>
+              <input id="closingCostInput" type="number" min="0" max="10" step="0.1">
+            </label>
+            <label class="number-field" for="sellingCostInput">
+              <span>Sell costs (%)</span>
+              <input id="sellingCostInput" type="number" min="0" max="10" step="0.1">
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="results-column">
+        <section class="panel summary-panel" aria-labelledby="results-heading">
+          <div class="section-heading">
+            <h2 id="results-heading">Comparison</h2>
+            <p id="comparisonHeadline" class="headline"></p>
+          </div>
+          <div class="summary-grid" id="summaryGrid"></div>
+        </section>
+
+        <section class="panel chart-panel" aria-labelledby="chart-heading">
+          <div class="section-heading">
+            <h2 id="chart-heading">Net worth over time</h2>
+            <p id="chartCaption">Ending wealth path for both choices.</p>
+          </div>
+          <div class="chart-frame">
+            <svg id="netWorthChart" viewBox="0 0 760 320" role="img" aria-labelledby="chart-heading chartCaption"></svg>
+          </div>
+          <div class="chart-legend">
+            <span><i class="legend-swatch legend-rent"></i>Rent + invest savings</span>
+            <span><i class="legend-swatch legend-own"></i>Own + keep any surplus invested</span>
+          </div>
+        </section>
+
+        <section class="panel detail-panel" aria-labelledby="detail-heading">
+          <div class="section-heading">
+            <h2 id="detail-heading">What is driving the result</h2>
+            <p>Cash flow, equity, and unrecoverable cost side by side.</p>
+          </div>
+          <div class="detail-grid" id="detailGrid"></div>
+        </section>
+
+        <section class="panel sensitivity-panel" aria-labelledby="sensitivity-heading">
+          <div class="section-heading">
+            <h2 id="sensitivity-heading">Sensitivity matrix</h2>
+            <p>Owner advantage or renter advantage at the selected hold period.</p>
+          </div>
+          <div class="table-wrap">
+            <table id="sensitivityTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="src/calculator.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
